@@ -137,7 +137,11 @@ README.
 
 See **`reference/icon-sources.md`** for where each provider's artwork actually comes from, what
 is already shipped in `examples/icons/`, and the per-vendor traps. Read it when sourcing an icon
-for a provider the figure has not used before; most figures never need it.
+for a provider the figure has not used before; most figures never need it. The bundled library is
+296 icons: AWS, Azure, Google Cloud, Databricks and Snowflake service sets, plus marks across data
+platform, datastores, ML and MLOps, LLM and agent tooling, CI/CD and IaC, security and identity,
+observability, and mesh and gateway. Check there before concluding a mark does not exist — and
+before concluding it does, because Simple Icons removes marks when an owner asks.
 
 Three things from it are rules rather than lookups, because getting them wrong produces a figure
 that looks finished and is not:

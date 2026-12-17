@@ -78,11 +78,24 @@ first instinct is to search Simple Icons again.
 
 | Wanted | Status | Use instead |
 | --- | --- | --- |
-| **dbt** | Not on Simple Icons (404) | dbt Labs' GitHub avatar, de-tiled — scripted, see the table above |
-| **LangSmith** | Not on Simple Icons (404) | `langchain.svg`, with the product name in the label |
+| **OpenAI** | **Dropped from Simple Icons** (404), as is `chatgpt` | `openai.png`, the owner's GitHub avatar, de-tiled — scripted |
+| **Salesforce** | **Dropped from Simple Icons** (404) | `salesforce.png`, owner avatar, de-tiled — scripted |
+| **SonarQube** | `sonarqube` 404; Sonar renamed its products | `sonarqubeserver.svg` or `sonarqubecloud.svg`, both current on Simple Icons |
+| **dbt** | Not on Simple Icons (404) | `dbt.png`, owner avatar, de-tiled — scripted |
+| **LlamaIndex, Pinecone, Weaviate, Chroma, Langfuse, Kubeflow, Dagster** | Not on Simple Icons (404) | Owner avatars, de-tiled — all scripted |
+| **LangSmith** | Not on Simple Icons, no usable avatar | `langchain.svg`, with the product name in the label |
 | **Apache Iceberg** | Not on Simple Icons (404) | The storage icon of the figure's cloud provider, labelled "Iceberg on S3" or equivalent |
+| **Debezium, Redpanda** | Not on Simple Icons (404) | A labelled node with the provider-neutral resource icon |
 | **Coupa, Informatica, Kyriba and most enterprise SaaS** | No published icon set, not on Simple Icons | A labelled node with the provider-neutral resource icon; never an invented glyph |
 | **Any Microsoft mark** | Simple Icons carries none, on trademark grounds | An Azure service icon from `azure/` |
+
+Simple Icons removes a mark when the owner asks, so a slug that worked last year can 404 today
+and the fetch script's `|| echo "  MISSING"` is the only warning. Three majors have gone that way:
+OpenAI, Salesforce and SonarQube. The fallback is the owner's **GitHub avatar**, which is still
+the owner's own artwork, so it satisfies the rule in `SKILL.md`. Avatars arrive as a flat square
+tile; `scripts/detile.py` keys the background out, because a coloured box behind a mark breaks
+the figure's own rule and doing it by hand is a step that survives exactly one refresh. It keys
+on the majority corner colour and refuses rather than damages an avatar with no flat background.
 
 The `-light` suffix on a few root marks (`opentelemetry-light.svg`, `python-light.svg`,
 `modelcontextprotocol-light.svg`) is a second copy recoloured to `#F1F4F5`, the dark template's

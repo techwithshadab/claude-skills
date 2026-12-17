@@ -56,12 +56,22 @@ def fetchable_names(script_dir):
         # literal -o targets
         for m in re.finditer(r'-o\s+"?([A-Za-z0-9._/-]+\.(?:svg|png))"?', text):
             names.add(pathlib.Path(m.group(1)).name)
-        # loop-expanded targets: for s in <items>; do ... "$s<suffix>.svg" ...
-        for loop in re.finditer(r'for\s+s\s+in\s+(.*?);\s*do(.*?)done', text, re.S):
-            items = [i for i in re.split(r"\s+", loop.group(1).replace("\\\n", " ")) if i and i != "\\"]
-            for tmpl in re.finditer(r'-o\s+"\$s([A-Za-z0-9._-]*\.(?:svg|png))"', loop.group(2)):
-                for item in items:
-                    names.add(item + tmpl.group(1))
+        # loop-expanded targets. Two shapes are used: `for s in a b c` with -o "$s.svg", and
+        # `for pair in owner:name` with -o "$n.png". Both hide filenames from a plain substring
+        # search, which is exactly how the -light marks stayed orphaned for months.
+        for loop in re.finditer(r'for\s+(\w+)\s+in\s+(.*?);\s*do(.*?)done', text, re.S):
+            body = loop.group(3)
+            raw = loop.group(2).replace("\\\n", " ")
+            raw = re.sub(r"`[^`]*`", " ", raw)          # strip `: comment ` markers
+            items = [i for i in re.split(r"\s+", raw) if i and i != "\\"]
+            candidates = set()
+            for item in items:
+                candidates.add(item)
+                if ":" in item:                          # owner:name pairs
+                    candidates.update(item.split(":"))
+            for tmpl in re.finditer(r'-o\s+"\$\{?\w+\}?([A-Za-z0-9._-]*\.(?:svg|png))"', body):
+                for c in candidates:
+                    names.add(c + tmpl.group(1))
         # cp targets inside the AWS pack unpack
         for m in re.finditer(r'"(?:aws/)?\$?\{?\d?\}?([A-Za-z0-9._-]+\.svg)"', text):
             names.add(m.group(1))

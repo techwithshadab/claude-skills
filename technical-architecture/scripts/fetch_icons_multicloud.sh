@@ -18,6 +18,7 @@
 # icon font (Fiori), which is not the same thing. Draw SAP systems as labelled boxes with the
 # brand mark, never an invented per-product glyph.
 set -eu
+SCRIPTS=$(cd "$(dirname "$0")" && pwd)   # resolve before the cd below
 cd "$(dirname "$0")/../examples/icons"
 
 # Capture the optional Azure pack URL now: the GCP section below uses `set --`, which
@@ -25,11 +26,39 @@ cd "$(dirname "$0")/../examples/icons"
 AZURE_PACK="${1:-https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V24.zip}"
 
 echo "product marks (Simple Icons)"
-for s in snowflake apacheairflow databricks apachespark apachekafka apacheflink apachehadoop \
-         kubernetes terraform looker mongodb redis elasticsearch mysql duckdb clickhouse neo4j \
-         googlecloud sap; do
+# Grouped by the band of an architecture figure they tend to appear in, so it is obvious what
+# the library does and does not cover. Simple Icons serves the owner's own mark, monochrome, so
+# these take the figure's ink colour.
+for s in \
+         `: data platform    ` snowflake databricks apacheairflow apachespark apachekafka \
+                               apacheflink apachehadoop apachepulsar natsdotio rabbitmq \
+                               airbyte temporal delta looker clickhouse duckdb \
+         `: datastores       ` mongodb redis elasticsearch mysql neo4j qdrant milvus \
+         `: ai, ml and mlops ` huggingface pytorch tensorflow scikitlearn onnx mlflow \
+                               weightsandbiases ray bentoml dvc nvidia prefect \
+         `: llm and agents   ` claude anthropic googlegemini ollama vllm openrouter crewai \
+                               haystack pydantic \
+         `: ci, cd and iac   ` gitlab githubactions jenkins argo helm ansible pulumi terraform \
+         `: security, identity` snyk trivy vault keycloak auth0 okta sonarqubeserver \
+         `: observability    ` datadog sentry elastic opensearch jaeger \
+         `: mesh, gateway, edge` istio kong traefikproxy envoyproxy cloudflare consul \
+         `: platform         ` kubernetes googlecloud sap; do
   curl -sfL -m 30 -o "$s.svg" "https://cdn.simpleicons.org/$s" || echo "  MISSING $s"
 done
+
+echo "owner avatars (no icon set published, and not on Simple Icons)"
+# Simple Icons dropped OpenAI, Salesforce and SonarQube's own marks on trademark grounds, the
+# same policy that removes every Microsoft mark. The owner's GitHub avatar is still the owner's
+# artwork, so it is the honest fallback — the same route dbt takes. Each arrives as a flat tile,
+# which detile.py keys out; a coloured box behind a mark breaks the figure's own rule.
+for pair in openai:openai salesforce:salesforce langfuse:langfuse run-llama:llamaindex \
+            pinecone-io:pinecone weaviate:weaviate chroma-core:chroma kubeflow:kubeflow \
+            dagster-io:dagster; do
+  o="${pair%%:*}"; n="${pair##*:}"
+  curl -sfL -m 30 -L -o "$n.png" "https://github.com/$o.png?size=128" || echo "  MISSING $n"
+done
+python3 "$SCRIPTS/detile.py" openai.png salesforce.png langfuse.png llamaindex.png \
+        pinecone.png weaviate.png chroma.png kubeflow.png dagster.png || true
 
 echo "google cloud service icons (official set, mirrored)"
 mkdir -p gcp
