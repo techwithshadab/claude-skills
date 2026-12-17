@@ -108,13 +108,20 @@ jobs:
           change a mark, and one source carries no licence.
 
           $REPORT"
-          git push -q --force-with-lease origin "$BRANCH"
+          # Plain force, deliberately. The branch is recreated from the default branch on
+          # every run, so it is owned by this workflow, not shared. --force-with-lease cannot
+          # evaluate a lease here anyway: the runner does a shallow checkout of one branch and
+          # has no tracking ref for this one, so it refuses with "stale info" on the second run
+          # and the job fails for a reason that has nothing to do with icons.
+          # Consequence worth knowing: edits pushed to this branch by hand are discarded.
+          # Review and merge it, or fix on the default branch; do not commit onto it.
+          git push -q --force origin "$BRANCH"
           if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
             echo "Updated the open pull request." >> "$GITHUB_STEP_SUMMARY"
           elif gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" \
               --title "Icon drift: upstream artwork has changed" \
               --body "$(printf '%s\n\n%s\n' \
-                "The daily icon-drift run found a change. Nothing is merged automatically." \
+                "The daily icon-drift run found a change. Nothing is merged automatically. This branch is regenerated from scratch on every run, so do not commit onto it." \
                 "$REPORT")"; then
             echo "Opened a pull request." >> "$GITHUB_STEP_SUMMARY"
           else
