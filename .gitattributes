@@ -1,0 +1,5 @@
+# Diagram templates and rendered examples are assets for the
+# technical-architecture skill, not the substance of this repository.
+# Excluding them from Linguist keeps the reported language honest.
+technical-architecture/templates/** linguist-vendored
+technical-architecture/examples/**  linguist-vendored
