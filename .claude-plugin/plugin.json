@@ -18,12 +18,9 @@
     "course"
   ],
   "skills": [
-    "./tws-tdd",
     "./code-review",
     "./diagnosing-bugs",
-    "./tws-domain-modeling",
     "./codebase-design",
-    "./tws-grilling",
     "./session-check",
     "./cost-check",
     "./trace-replay",
