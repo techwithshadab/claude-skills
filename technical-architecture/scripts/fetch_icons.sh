@@ -7,6 +7,7 @@ set -eu
 # Writes beside itself by default, because this script is meant to be copied into a
 # project's icons/ directory. Set ICON_DIR to write somewhere else (the icon-drift
 # workflow points it at examples/icons).
+SCRIPTS=$(cd "$(dirname "$0")" && pwd)   # resolve before the cd below
 cd "${ICON_DIR:-$(dirname "$0")}"
 # Pinned so check_icon_sources.py has something to compare the live page against. AWS
 # changes this link per release; pass a newer one as $1, or let the icon-drift workflow.
@@ -24,7 +25,10 @@ done
 curl -sfL -m 30 -o loki.png "https://raw.githubusercontent.com/grafana/loki/main/docs/sources/logo.png"
 curl -sfL -m 30 -o tempo.png "https://raw.githubusercontent.com/grafana/tempo/main/docs/sources/tempo/logo_and_name.png"
 curl -sfL -m 30 -o valkey.svg "https://valkey.io/img/valkey-horizontal.svg"
-curl -sfL -m 30 -o strands.png "https://github.com/strands-agents.png?size=128"
+curl -sfL -m 30 -L -o strands.png "https://github.com/strands-agents.png?size=128"
+# An owner avatar, so it arrives as a tile like the rest. This one shipped tiled for
+# months because it was fetched before detile.py existed and nobody re-checked.
+python3 "$SCRIPTS/detile.py" strands.png || true
 curl -sfL -m 30 -o opensanctions.svg "https://assets.opensanctions.org/images/ura/logo_text.svg"
 [ -n "$PACK" ] || { echo "AWS icons unchanged (no pack URL)"; exit 0; }
 mkdir -p aws
