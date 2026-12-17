@@ -1,0 +1,109 @@
+name: icon drift
+
+# Icons come from eight vendors on eight release schedules, and the failure mode is silence: a
+# stale pack keeps serving, so nothing errors and nothing warns. Azure sat five releases behind
+# before a human noticed. This runs the fetch scripts daily and opens a pull request when the
+# artwork has actually changed.
+#
+# It proposes, it does not merge. Vendor artwork landing unreviewed in a repo that installs as a
+# plugin on someone's machine is not a thing to automate, and one of the sources (the Snowflake
+# set) carries no licence at all, so a human says yes each time.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'        # 06:17 UTC daily. Off the hour, so not in the stampede.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: icon-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Probe the version-pinned packs
+        id: probe
+        run: python3 technical-architecture/scripts/check_icon_sources.py
+
+      - name: Refresh from the latest-serving sources
+        env:
+          AZURE_URL: ${{ steps.probe.outputs.azure_url }}
+          AWS_URL: ${{ steps.probe.outputs.aws_url }}
+        run: |
+          set -eu
+          cd technical-architecture
+          # AWS: the script pins the current pack; override only if the probe found a newer one.
+          if [ -n "${AWS_URL:-}" ]; then
+            echo "AWS: using newly published pack"
+            ICON_DIR=examples/icons sh scripts/fetch_icons.sh "$AWS_URL"
+          else
+            ICON_DIR=examples/icons sh scripts/fetch_icons.sh
+          fi
+          # Azure pins a version in the URL, so pass the newer one when there is one.
+          if [ -n "${AZURE_URL:-}" ]; then
+            echo "Azure: using newly published pack"
+            sh scripts/fetch_icons_multicloud.sh "$AZURE_URL"
+          else
+            sh scripts/fetch_icons_multicloud.sh
+          fi
+
+      - name: Validate every icon before proposing anything
+        # The gate. A CDN answering 200 with an HTML body, a moved repo, a truncated download:
+        # all of them produce a file that git will happily commit and a figure will render as a
+        # blank square. Fail here rather than open a PR full of rubble. Ground is 'dark' because
+        # that is what the bundled examples use.
+        run: python3 technical-architecture/scripts/validate_icons.py --ground dark technical-architecture/examples/icons
+
+      - name: Has anything actually changed?
+        id: diff
+        run: |
+          if git diff --quiet -- technical-architecture/examples/icons; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No icon changed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- technical-architecture/examples/icons >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Move the Checked date forward
+        if: steps.diff.outputs.changed == 'true' || steps.probe.outputs.stale == 'true'
+        run: python3 technical-architecture/scripts/check_icon_sources.py --stamp >/dev/null
+
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true' || steps.probe.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ steps.probe.outputs.report }}
+        run: |
+          set -eu
+          BRANCH=chore/icon-drift
+          git config user.name  "icon-drift"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A technical-architecture/examples/icons technical-architecture/reference technical-architecture/scripts
+          if git diff --cached --quiet; then
+            echo "Nothing staged; a pinned pack is stale but its artwork has not changed yet."
+          fi
+          git commit -q --allow-empty -m "Refresh icons from upstream
+
+          Opened by the icon-drift workflow. Review the artwork before merging: a vendor can
+          change a mark, and one source carries no licence.
+
+          $REPORT"
+          git push -q --force-with-lease origin "$BRANCH"
+          if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
+            echo "Updated the open pull request."
+          else
+            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" \
+              --title "Icon drift: upstream artwork has changed" \
+              --body "$(printf '%s\n\n%s\n' \
+                "The daily icon-drift run found a change. Nothing is merged automatically." \
+                "$REPORT")"
+          fi

@@ -27,6 +27,30 @@ square, so the fetch script doubles as the inventory.
 | Actors and generic things (users, operators, browser, email, documents, feeds, internet, camera) | The cloud provider's general/resource icon set of the figure's main provider, so the style matches | Keep line-art icons the figure's text colour; do not mix filled and outlined styles in one box |
 
 
+## The _Dark / _Light suffix means opposite things in two AWS sets
+
+This is the trap that cost the most time, twice, and it is not a mistake anyone makes once.
+
+In the **resource and general icon sets**, `Res_48_Dark/Res_<Name>_48_Dark.svg` is artwork *for* a
+dark background: white line art. Drop it on a light or cream ground and the node renders as
+nothing. In the **architecture group set**, `<Name>_32_Dark.svg` is the dark-coloured artwork,
+which is what you want on a light ground. Same suffix, opposite meaning, one package.
+
+Which means there is no single right answer, only a right answer *for this figure's ground*.
+`fetch_icons.sh` takes `ICON_VARIANT` and defaults to `Dark`, because the example and template
+figures here are dark-themed (`#0B1F33`); a light or cream figure needs `ICON_VARIANT=Light`.
+Group icons are left on `_Dark` either way, and the script carries a comment saying so, because
+it reads like an inconsistency and the obvious "fix" breaks one of the two sets.
+
+Verify after any refresh, against the ground you are actually drawing on:
+`python3 scripts/validate_icons.py --ground light icons/`. It fails a general icon whose only
+fill is `#FFFFFF`, which is the structural signature of white line art. To rescue a stray rather
+than refetch, replace `fill="#FFFFFF"` with `fill="#232F3D"`.
+
+This was got wrong in both directions before it was understood: once by shipping Dark icons onto
+a cream figure, where 30 of them rendered as nothing, and once by "fixing" the fetch script to
+force Light, which would have blanked every general icon in the dark example.
+
 ## Refreshing the packs
 
 The failure mode here is silence: a stale pack keeps working, so nothing errors and nothing warns,

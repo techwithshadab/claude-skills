@@ -142,11 +142,15 @@ for a provider the figure has not used before; most figures never need it.
 Three things from it are rules rather than lookups, because getting them wrong produces a figure
 that looks finished and is not:
 
-- **Take the Light variant of any AWS general or resource icon.** The packs ship Light and Dark
-  under interchangeable-looking filenames, and the Dark ones are white line art: on a light or
-  cream ground they render as nothing at all, so the node reads as a missing icon rather than a
-  wrong one, and it survives a thumbnail review. `grep -l '_48_Dark<' icons/aws/*.svg` must
-  return nothing; recolour a stray by replacing `fill="#FFFFFF"` with `fill="#232F3D"`.
+- **Match the AWS icon variant to the figure's ground, and check it.** The general and resource
+  sets ship `_Light` (dark ink) and `_Dark` (white line art) under interchangeable-looking
+  filenames. On a dark figure the Dark ones are right; on a light or cream ground they render as
+  nothing at all, so the node reads as a *missing* icon rather than a wrong one and it survives a
+  thumbnail review. The shipped examples are dark-themed, so `fetch_icons.sh` defaults to Dark —
+  set `ICON_VARIANT=Light` for a light figure. Verify with
+  `python3 scripts/validate_icons.py --ground light icons/`, which fails on a white-only general
+  icon; recolouring a stray means `fill="#FFFFFF"` to `fill="#232F3D"`. Beware that the suffix
+  means the *opposite* thing in the architecture **group** set, where `_Dark` is the dark artwork.
 - **When a vendor publishes no icon set, use its corporate mark on a labelled box and never
   invent a glyph.** SAP is the common case; the same holds for a specific model, where the
   provider's mark plus the model name in the label is the answer.
