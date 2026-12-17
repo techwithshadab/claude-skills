@@ -55,11 +55,16 @@ jobs:
           fi
 
       - name: Validate every icon before proposing anything
-        # The gate. A CDN answering 200 with an HTML body, a moved repo, a truncated download:
-        # all of them produce a file that git will happily commit and a figure will render as a
-        # blank square. Fail here rather than open a PR full of rubble. Ground is 'dark' because
-        # that is what the bundled examples use.
-        run: python3 technical-architecture/scripts/validate_icons.py --ground dark technical-architecture/examples/icons
+        # The gate, two checks. First: a CDN answering 200 with an HTML body, a moved repo, a
+        # truncated download all produce a file git will commit happily and a figure will render
+        # as a blank square. Second: --fetchable-from fails a shipped icon no script can
+        # regenerate, because an orphan is silently dropped by the next refresh — which is how
+        # three -light marks nearly disappeared. Ground is 'dark', matching the bundled examples.
+        run: |
+          python3 technical-architecture/scripts/validate_icons.py \
+            --ground dark \
+            --fetchable-from technical-architecture/scripts \
+            technical-architecture/examples/icons
 
       - name: Has anything actually changed?
         id: diff

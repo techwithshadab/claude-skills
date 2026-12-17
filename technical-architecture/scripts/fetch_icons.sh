@@ -12,7 +12,14 @@ cd "${ICON_DIR:-$(dirname "$0")}"
 # changes this link per release; pass a newer one as $1, or let the icon-drift workflow.
 PACK="${1:-https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip}"
 for s in grafana prometheus postgresql opentelemetry docker langchain langgraph modelcontextprotocol python fastapi nginx openstreetmap github; do
-  curl -sfL -m 30 -o "$s.svg" "https://cdn.simpleicons.org/$s"
+  curl -sfL -m 30 -o "$s.svg" "https://cdn.simpleicons.org/$s" || echo "  MISSING $s"
+done
+# Some marks are near-black in their brand colour and vanish on the dark example ground, so a
+# second copy is fetched recoloured to the template's text colour. Simple Icons takes the colour
+# as a path segment. These -light files were shipped for a long time without anything fetching
+# them, which meant a refresh silently dropped them.
+for s in opentelemetry modelcontextprotocol python; do
+  curl -sfL -m 30 -o "$s-light.svg" "https://cdn.simpleicons.org/$s/F1F4F5" || echo "  MISSING $s-light"
 done
 curl -sfL -m 30 -o loki.png "https://raw.githubusercontent.com/grafana/loki/main/docs/sources/logo.png"
 curl -sfL -m 30 -o tempo.png "https://raw.githubusercontent.com/grafana/tempo/main/docs/sources/tempo/logo_and_name.png"

@@ -93,6 +93,23 @@ fi
 
 echo "databricks product icons (official artwork, community-packaged)"
 mkdir -p databricks
+# dbt publishes no icon and is not on Simple Icons (404 as of the last check), so the mark comes
+# from dbt Labs' own GitHub avatar. It ships as an opaque black tile, which breaks the "no
+# coloured background behind a mark" rule, so the tile is made transparent here rather than by
+# hand. The logo is orange on black, so keying out near-black is safe.
+curl -sfL -m 30 -o dbt.png "https://github.com/dbt-labs.png?size=128" || echo "  MISSING dbt"
+[ -f dbt.png ] && python3 -c "
+from PIL import Image
+im = Image.open('dbt.png').convert('RGBA')
+px = im.load()
+for y in range(im.height):
+    for x in range(im.width):
+        r, g, b, a = px[x, y]
+        if max(r, g, b) < 40:
+            px[x, y] = (r, g, b, 0)
+im.save('dbt.png')
+" || echo "  dbt tile not removed (needs Pillow)"
+
 DB_BASE="https://raw.githubusercontent.com/oieduardorabelo/databricks-architecture-icons/main/icons/svg"
 for i in unity-catalog delta-lake ai-functions model-serving mlflow feature-store \
          spark-declarative-pipelines lakeflow lakeflow-jobs databricks-sql sql-warehouse notebooks \

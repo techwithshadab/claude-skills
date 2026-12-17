@@ -21,6 +21,7 @@ square, so the fetch script doubles as the inventory.
 | Data platform & SaaS (Snowflake, Databricks, Airflow, Spark, Kafka, Flink, Hadoop, Looker, Kubernetes, Terraform, MongoDB, Redis, Elasticsearch, ClickHouse, DuckDB, Neo4j, MySQL) | **Shipped at the root of `examples/icons/`.** Simple Icons (`https://cdn.simpleicons.org/<slug>`); Apache projects use the `apache` prefix (`apacheairflow`, `apachekafka`, `apachespark`, `apacheflink`, `apachehadoop`) | Monochrome, so they take the figure's text colour. Respect vendor colour and clear-space rules when a figure uses brand colour |
 | **Databricks** | **23 shipped in `examples/icons/databricks/`** | Databricks publishes no icon deck. These come from `oieduardorabelo/databricks-architecture-icons` (MIT), which packages Databricks' *own* SVGs — its `icons/sources/MANIFEST.md` gives a `www.databricks.com` origin URL per file, and spot-checking those URLs returns 200. 71 products available; the fetch list takes the ones a platform diagram actually needs |
 | **Snowflake** | **21 shipped in `examples/icons/snowflake/`** | Snowflake's brand page ships icons only inside a **PowerPoint template** — they are PPT vector shapes, so nothing extractable (the .potx holds 44 PNGs, none of them the icons). These come from `sfc-gh-jcrittenden/snowflake-icons`, a Snowflake employee's repo (`sfc-gh-` is their staff prefix) holding 285 files in Snowflake's own `Snowflake_ICON_*` naming and brand blue `#29b5e8`. ⚠️ **No licence file.** Genuine artwork, but unlicensed distribution: fine for internal diagrams, get clearance before publishing externally. Only ~13 are true product icons (Snowpark, Cortex, Horizon, Iceberg/Dynamic Tables, the Warehouse family); the rest are concept glyphs |
+| **dbt** | dbt Labs' GitHub avatar (`github.com/dbt-labs.png`) | dbt publishes no icon and is **not on Simple Icons** (404 at the last check), so the avatar is the only official artwork. It ships as an opaque black tile, which breaks the no-background-behind-a-mark rule, so `fetch_icons_multicloud.sh` keys out near-black pixels after downloading. The logo is orange on black, so that is safe. Needs Pillow. |
 | **SAP** | Corporate mark only (`sap.svg`, Simple Icons) | **SAP publishes no architecture icon set.** Fiori is a UI icon font, not service icons. Draw SAP systems (S/4HANA, BW, Datasphere, BTP) as labelled boxes carrying the SAP mark — never invent a per-product glyph. The same rule applies to any vendor without a published set |
 | Open-source tools (Grafana, Prometheus, Tempo, Loki, PostgreSQL, Redis/Valkey, nginx, FastAPI, Python, OpenTelemetry, LangChain, LangGraph, MCP, Docker, Terraform) | The project's own repository or site (logo in `docs/` or a brand page); Simple Icons as the fallback | Some projects ship only PNG (Loki, Tempo): keep them at 2x and mark them in the README |
 | AI model providers and frameworks (Bedrock, Nova, Claude/Anthropic, OpenAI, Gemini, Strands) | Provider's pack (Bedrock and Nova are in the AWS pack); vendor brand page; the project's GitHub avatar as the last resort | Do not invent a mark for a model; if none exists, use the provider's mark and the model name as the label |
@@ -69,6 +70,26 @@ Data Factory is `Data-Factories`, Service Bus is `Azure-Service-Bus`. Seven of t
 lookups missed on renames alone, so take icon names from the pack's own file tree rather than
 inferring them. The same applies to Databricks, which uses `databricks-sql` and `lakeflow-jobs`
 rather than the `dbsql` and `workflows` you would guess.
+
+## Marks that do not exist anywhere, checked
+
+Recording the dead ends is worth as much as recording the sources, because the next person's
+first instinct is to search Simple Icons again.
+
+| Wanted | Status | Use instead |
+| --- | --- | --- |
+| **dbt** | Not on Simple Icons (404) | dbt Labs' GitHub avatar, de-tiled — scripted, see the table above |
+| **LangSmith** | Not on Simple Icons (404) | `langchain.svg`, with the product name in the label |
+| **Apache Iceberg** | Not on Simple Icons (404) | The storage icon of the figure's cloud provider, labelled "Iceberg on S3" or equivalent |
+| **Coupa, Informatica, Kyriba and most enterprise SaaS** | No published icon set, not on Simple Icons | A labelled node with the provider-neutral resource icon; never an invented glyph |
+| **Any Microsoft mark** | Simple Icons carries none, on trademark grounds | An Azure service icon from `azure/` |
+
+The `-light` suffix on a few root marks (`opentelemetry-light.svg`, `python-light.svg`,
+`modelcontextprotocol-light.svg`) is a second copy recoloured to `#F1F4F5`, the dark template's
+text colour, because those marks are near-black in their brand colour and disappear on the dark
+ground. Simple Icons takes the colour as a path segment, so these are fetched rather than edited.
+Note this is the **opposite** naming to AWS's: here `-light` means light-coloured artwork, for a
+dark figure.
 
 ## When a vendor publishes nothing
 

@@ -42,6 +42,42 @@ def check(path, ground):
     return None
 
 
+
+def fetchable_names(script_dir):
+    """Every filename the fetch scripts can produce.
+
+    Expands `for s in a b c; do ... -o "$s.svg" ...; done`, because the orphan this catches is
+    exactly the one hidden by that construction: three -light marks sat in examples/icons for
+    months with nothing fetching them, so any refresh would have silently dropped them.
+    """
+    names, d = set(), pathlib.Path(script_dir)
+    for script in sorted(d.glob("fetch_icons*.sh")):
+        text = script.read_text(encoding="utf-8")
+        # literal -o targets
+        for m in re.finditer(r'-o\s+"?([A-Za-z0-9._/-]+\.(?:svg|png))"?', text):
+            names.add(pathlib.Path(m.group(1)).name)
+        # loop-expanded targets: for s in <items>; do ... "$s<suffix>.svg" ...
+        for loop in re.finditer(r'for\s+s\s+in\s+(.*?);\s*do(.*?)done', text, re.S):
+            items = [i for i in re.split(r"\s+", loop.group(1).replace("\\\n", " ")) if i and i != "\\"]
+            for tmpl in re.finditer(r'-o\s+"\$s([A-Za-z0-9._-]*\.(?:svg|png))"', loop.group(2)):
+                for item in items:
+                    names.add(item + tmpl.group(1))
+        # cp targets inside the AWS pack unpack
+        for m in re.finditer(r'"(?:aws/)?\$?\{?\d?\}?([A-Za-z0-9._-]+\.svg)"', text):
+            names.add(m.group(1))
+    return names
+
+
+def check_coverage(icon_dirs, script_dir):
+    """Flag shipped icons that no fetch script can regenerate."""
+    fetchable = fetchable_names(script_dir)
+    orphans = []
+    for d in icon_dirs:
+        for p in sorted(d.glob("*.svg")) + sorted(d.glob("*.png")):
+            if p.name not in fetchable:
+                orphans.append(p)
+    return orphans
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -49,6 +85,8 @@ def main(argv):
     ap.add_argument("--ground", choices=("light", "dark"), default="dark",
                     help="the figure's background. On 'light', white-only line art fails; on "
                          "'dark' it is correct. The bundled examples are dark.")
+    ap.add_argument("--fetchable-from", metavar="SCRIPTDIR",
+                    help="also fail on a shipped icon no fetch script can regenerate")
     args = ap.parse_args(argv[1:])
     ground = args.ground
     dirs = [pathlib.Path(d) for d in args.dirs]
@@ -68,8 +106,16 @@ def main(argv):
         return 1
     for p, why in problems:
         print("FAIL %s: %s" % (p, why))
-    if problems:
-        print("\n%d of %d icons are unusable; not proposing a change." % (len(problems), len(files)))
+    orphans = []
+    if args.fetchable_from:
+        orphans = check_coverage([d for d in dirs if d.exists()], args.fetchable_from)
+        for p in orphans:
+            print("ORPHAN %s: shipped but no fetch script produces it" % p)
+    if problems or orphans:
+        if problems:
+            print("\n%d of %d icons are unusable; not proposing a change." % (len(problems), len(files)))
+        if orphans:
+            print("%d orphaned icon(s): a refresh would silently drop them." % len(orphans))
         return 1
     print("all icons parse and all are legible on a %s ground" % ground)
     return 0
