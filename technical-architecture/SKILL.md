@@ -17,8 +17,9 @@ violation was pointed out.
 | `templates/check_counts.py` | Copy and edit: every number typed into a figure is `<span data-count="key">N</span>`; the script derives each key from the repo and fails on drift. Wire it into the test suite. |
 | `scripts/render.sh` | `sh render.sh <source.html> <width> <height> [out.png]`, headless Chrome at device scale 2 (`CHROME=` overrides the binary). |
 | `scripts/crop.py` | `python crop.py figure.png outdir [x1,y1,x2,y2 ...]`, the four full-resolution quadrants plus any region in 1x coordinates; read every crop before publishing (needs Pillow). |
+| `reference/icon-sources.md` | Where each provider's icons come from, what is already shipped, and the per-vendor traps. Read it only when sourcing an icon for a provider this figure has not used before. |
 | `scripts/fetch_icons.sh` | AWS pack + the original product marks. Copy into the project's `icons/` and edit the lists: Simple Icons by slug, project marks by URL, the AWS pack by path (pass the release URL as `$1`). Every icon the figure uses must be a line in it. |
-| `scripts/fetch_icons_multicloud.sh` | Azure, Google Cloud, Databricks, Snowflake and the data-platform marks. Refreshes `examples/icons/{azure,gcp,databricks,snowflake}/` and the root marks. **Azure is pinned to a pack version in the URL** (V24, 714 icons); Microsoft ships a new one every few months and the old link keeps working, so probe `V25`, `V26`… and pass the newest as `$1`. Checked 2026-09-15. |
+| `scripts/fetch_icons_multicloud.sh` | Azure, Google Cloud, Databricks, Snowflake and the data-platform marks. Refreshes `examples/icons/{azure,gcp,databricks,snowflake}/` and the root marks. Azure is pinned to a pack version that goes stale silently — see `reference/icon-sources.md` before refreshing. |
 | `examples/argus-aws.html` (+ `examples/icons/`, `_design.css`) | A finished 70-node AWS figure that renders standalone with `render.sh examples/argus-aws.html 1900 840`; read it for the markup of a trunk with junction dots, a trust-boundary pill, a two-column monitoring box, notes inside boxes. |
 
 Project layout that works: `docs/diagrams/src/<name>.html`, `_design.css`, `icons/`, `render.sh`,
@@ -134,19 +135,23 @@ never a coloured tile or background behind a mark, never mix an old-style and a 
 of the same provider in one figure. Record the pack name and release date in the diagrams
 README.
 
-| Provider / kind | Source | Notes |
-|---|---|---|
-| AWS | AWS Architecture Icons package, https://aws.amazon.com/architecture/icons/ | Link changes per release, pass it to the fetch script. Service icons (64) for services, resource icons (48) for sub-resources (NAT, ALB, flow logs, parameter store), general icons for actors (users, email, magnifying glass), group icons for cloud/VPC/subnet boxes. **The general and resource sets ship Light and Dark variants and the filenames look interchangeable.** The Dark variants are white line art for dark grounds: on a light or cream ground they render as nothing at all, and the node looks like a missing icon rather than a wrong one. Always take `Res_48_Light`. Audit the whole set with `grep -l '_48_Dark<' icons/aws/*.svg`, which must return nothing; recolour a stray by replacing `fill="#FFFFFF"` with `fill="#232F3D"`, which is exactly what the Light variant is |
-| Azure | Azure Architecture Icons, https://learn.microsoft.com/azure/architecture/icons/ | **32 shipped in `examples/icons/azure/`.** Official package, ~670 SVGs named `NNNNN-icon-service-<Name>.svg`; the number is a release-specific prefix, so `fetch_icons_multicloud.sh` matches on the `<Name>` part. Note Microsoft's renames: Active Directory is now **Entra**, Data Factory is `Data-Factories`, Service Bus is `Azure-Service-Bus`. Simple Icons carries **no** Microsoft marks (trademark policy), so there is no Azure brand glyph — use a service icon |
-| Google Cloud | Google Cloud architecture icons, https://cloud.google.com/icons | **41 shipped in `examples/icons/gcp/`.** Google gates its own zip behind a click-through, so these come from the diagrams project's mirror of the official set — PNG, transparent, ~1000px, so keep them at 2x like Loki and Tempo. `googlecloud.svg` (root) is the brand mark. Use Google's product names verbatim |
-| Kubernetes | https://github.com/kubernetes/community/tree/master/icons | Resource icons (pod, deployment, service, ingress) with labels; the helm mark from the Helm project |
-| Data platform & SaaS (Snowflake, Databricks, Airflow, Spark, Kafka, Flink, Hadoop, Looker, Kubernetes, Terraform, MongoDB, Redis, Elasticsearch, ClickHouse, DuckDB, Neo4j, MySQL) | **Shipped at the root of `examples/icons/`.** Simple Icons (`https://cdn.simpleicons.org/<slug>`); Apache projects use the `apache` prefix (`apacheairflow`, `apachekafka`, `apachespark`, `apacheflink`, `apachehadoop`) | Monochrome, so they take the figure's text colour. Respect vendor colour and clear-space rules when a figure uses brand colour |
-| **Databricks** | **23 shipped in `examples/icons/databricks/`** | Databricks publishes no icon deck. These come from `oieduardorabelo/databricks-architecture-icons` (MIT), which packages Databricks' *own* SVGs — its `icons/sources/MANIFEST.md` gives a `www.databricks.com` origin URL per file, and spot-checking those URLs returns 200. 71 products available; the fetch list takes the ones a platform diagram actually needs |
-| **Snowflake** | **21 shipped in `examples/icons/snowflake/`** | Snowflake's brand page ships icons only inside a **PowerPoint template** — they are PPT vector shapes, so nothing extractable (the .potx holds 44 PNGs, none of them the icons). These come from `sfc-gh-jcrittenden/snowflake-icons`, a Snowflake employee's repo (`sfc-gh-` is their staff prefix) holding 285 files in Snowflake's own `Snowflake_ICON_*` naming and brand blue `#29b5e8`. ⚠️ **No licence file.** Genuine artwork, but unlicensed distribution: fine for internal diagrams, get clearance before publishing externally. Only ~13 are true product icons (Snowpark, Cortex, Horizon, Iceberg/Dynamic Tables, the Warehouse family); the rest are concept glyphs |
-| **SAP** | Corporate mark only (`sap.svg`, Simple Icons) | **SAP publishes no architecture icon set.** Fiori is a UI icon font, not service icons. Draw SAP systems (S/4HANA, BW, Datasphere, BTP) as labelled boxes carrying the SAP mark — never invent a per-product glyph. The same rule applies to any vendor without a published set |
-| Open-source tools (Grafana, Prometheus, Tempo, Loki, PostgreSQL, Redis/Valkey, nginx, FastAPI, Python, OpenTelemetry, LangChain, LangGraph, MCP, Docker, Terraform) | The project's own repository or site (logo in `docs/` or a brand page); Simple Icons as the fallback | Some projects ship only PNG (Loki, Tempo): keep them at 2x and mark them in the README |
-| AI model providers and frameworks (Bedrock, Nova, Claude/Anthropic, OpenAI, Gemini, Strands) | Provider's pack (Bedrock and Nova are in the AWS pack); vendor brand page; the project's GitHub avatar as the last resort | Do not invent a mark for a model; if none exists, use the provider's mark and the model name as the label |
-| Actors and generic things (users, operators, browser, email, documents, feeds, internet, camera) | The cloud provider's general/resource icon set of the figure's main provider, so the style matches | Keep line-art icons the figure's text colour; do not mix filled and outlined styles in one box |
+See **`reference/icon-sources.md`** for where each provider's artwork actually comes from, what
+is already shipped in `examples/icons/`, and the per-vendor traps. Read it when sourcing an icon
+for a provider the figure has not used before; most figures never need it.
+
+Three things from it are rules rather than lookups, because getting them wrong produces a figure
+that looks finished and is not:
+
+- **Take the Light variant of any AWS general or resource icon.** The packs ship Light and Dark
+  under interchangeable-looking filenames, and the Dark ones are white line art: on a light or
+  cream ground they render as nothing at all, so the node reads as a missing icon rather than a
+  wrong one, and it survives a thumbnail review. `grep -l '_48_Dark<' icons/aws/*.svg` must
+  return nothing; recolour a stray by replacing `fill="#FFFFFF"` with `fill="#232F3D"`.
+- **When a vendor publishes no icon set, use its corporate mark on a labelled box and never
+  invent a glyph.** SAP is the common case; the same holds for a specific model, where the
+  provider's mark plus the model name in the label is the answer.
+- **Keep line-art icons the figure's text colour, and never mix filled and outlined styles in one
+  box.** Mixed weights read as two figures spliced together.
 
 Multi-cloud or hybrid figures: one provider's group icons per cloud box, the tool marks
 shared; keep each provider's icons at the size the pack intends (64 px service icons scaled
