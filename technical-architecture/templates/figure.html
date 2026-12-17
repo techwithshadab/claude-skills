@@ -16,23 +16,48 @@
   .ttl{position:absolute;left:0;right:0;top:14px;text-align:center;font-family:var(--mono);font-size:18px;font-weight:600;letter-spacing:3.6px;text-transform:uppercase;color:#F1F4F5}
   .legend{position:absolute;right:28px;top:20px;display:flex;gap:14px;align-items:center;font-size:10.5px;color:rgba(241,244,245,.75)}
   .legend span{display:flex;align-items:center;gap:5px}
-  .grp{position:absolute;border:1.5px dashed rgba(143,201,214,.38);border-radius:12px}
+  /* Stacking is four layers and the order matters: boxes 0, wires 1, nodes 2, chips 3.
+     If a group box ever gains a fill (translucent white is normal on a light ground) and the
+     wire layer sits below it, every wire inside that box washes out. Keep these z-indexes. */
+  .grp{position:absolute;border:1.5px dashed rgba(143,201,214,.38);border-radius:12px;z-index:0}
   .grp.solid{border-style:solid;border-color:rgba(143,201,214,.4)}
-  .glab{position:absolute;display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#CFE3EA;background:#0E2740;padding:2px 8px 2px 4px;border-radius:6px;z-index:2}
+  .glab{position:absolute;z-index:3;display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#CFE3EA;background:#0E2740;padding:2px 8px 2px 4px;border-radius:6px}
   .glab img{width:18px;height:18px;display:block}
   .glab .sub{font-family:var(--font);font-size:9.5px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(241,244,245,.6)}
   .glab.c{background:transparent;padding:0;justify-content:center}
   .glab.c .gi{display:flex;align-items:center;gap:7px;background:#0E2740;padding:2px 8px 2px 4px;border-radius:6px}
-  .node{position:absolute;width:100px;margin-left:-50px;text-align:center;z-index:1}
+  .node{position:absolute;width:100px;margin-left:-50px;text-align:center;z-index:2}
+  /* phase-2 or not-yet-built: present but recessive */
+  .node.dim{opacity:.55}
+  /* deliberately excluded. The node's whole job is to be visibly NOT used. */
+  .node.struck{opacity:.42}
+  .node.struck .ico{position:relative}
+  .node.struck .ico::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:2px;
+    background:#F1F4F5;transform:rotate(-20deg);border-radius:2px}
   .node.w84{width:84px;margin-left:-42px}
   .node .ico{width:44px;height:44px;margin:0 auto;display:flex;align-items:center;justify-content:center}
   .node .ico img{width:44px;height:44px;display:block;border-radius:6px}
   .node .ico img.mark{width:40px;height:40px;border-radius:0}
   .node .lb{font-size:10.5px;font-weight:600;line-height:1.2;margin-top:10px;color:#F1F4F5;display:inline-block;padding:1px 0}
-  .note{position:absolute;font-size:9.5px;color:rgba(241,244,245,.62);line-height:1.4;z-index:1}
+  .note{position:absolute;font-size:9.5px;color:rgba(241,244,245,.62);line-height:1.4;z-index:2}
+  /* a callout states why a node exists; higher contrast than a note, use sparingly */
+  .callout{position:absolute;font-size:9.5px;line-height:1.4;color:#F1F4F5;background:#0B1F33;
+    border-left:2.5px solid #E25B50;padding:5px 8px;border-radius:0 5px 5px 0;z-index:3}
+  /* small assertion chips hung off a boundary line or a region edge */
+  .achip{position:absolute;font-family:var(--mono);font-size:8.5px;letter-spacing:.3px;
+    background:#0E2740;border:1px solid rgba(143,201,214,.38);border-radius:9px;padding:2px 8px;
+    color:#CFE3EA;white-space:nowrap;z-index:3}
+  /* a third party, drawn beyond the account box it does not run inside */
+  .extern{position:absolute;border:1.4px solid rgba(143,201,214,.30);border-radius:12px;z-index:0}
   .vpill{position:absolute;background:#0B1F33;border:1.5px dashed #E25B50;border-radius:20px;padding:10px 6px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:1.5px;color:#F2A59D;writing-mode:vertical-rl;transform:rotate(180deg);z-index:2}
-  svg.wires{position:absolute;left:0;top:0;width:1900px;height:840px;pointer-events:none;z-index:0}
+  svg.wires{position:absolute;left:0;top:0;width:1900px;height:840px;pointer-events:none;z-index:1}
   svg.wires > path{fill:none;stroke:#8FC9D6;stroke-width:2}
+  /* conditional, degraded, or a return path */
+  svg.wires > path.soft{stroke:rgba(143,201,214,.55);stroke-width:2;stroke-dasharray:6 5}
+  /* forbidden by construction. Always draw the cross and tag it with the enforcing mechanism. */
+  svg.wires > path.forbid{stroke:rgba(226,91,80,.6);stroke-width:2;stroke-dasharray:3 4}
+  svg.wires .xmark{stroke:#E25B50;stroke-width:2.6;stroke-linecap:round}
+  svg.wires text.forbid{fill:#F2A59D}
   svg.wires circle{fill:#8FC9D6}
   svg.wires text{font-family:"Geist Mono",Menlo,monospace;font-size:9px;font-weight:600;fill:#CFE3EA;letter-spacing:.4px}
   svg.wires rect.lbg{fill:#0E2740;rx:4}
