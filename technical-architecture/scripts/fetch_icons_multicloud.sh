@@ -23,7 +23,7 @@ cd "$(dirname "$0")/../examples/icons"
 
 # Capture the optional Azure pack URL now: the GCP section below uses `set --`, which
 # overwrites the positional parameters.
-AZURE_PACK="${1:-https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V24.zip}"
+AZURE_PACK="${1:-https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip}"
 
 echo "product marks (Simple Icons)"
 # Grouped by the band of an architecture figure they tend to appear in, so it is obvious what

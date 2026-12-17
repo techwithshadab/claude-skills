@@ -83,9 +83,13 @@ jobs:
             git diff --stat -- technical-architecture/examples/icons >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Move the Checked date forward
+      - name: Pin any newly published pack, and move the Checked date forward
+        # Pinning is what stops a stale pack reopening the same pull request every day: the
+        # fetch above already used the newer URL, so if its selected icons happen to be
+        # identical there is no diff and the pin would otherwise stay on the old version
+        # forever. Writing it back makes staleness a one-off change that merging resolves.
         if: steps.diff.outputs.changed == 'true' || steps.probe.outputs.stale == 'true'
-        run: python3 technical-architecture/scripts/check_icon_sources.py --stamp >/dev/null
+        run: python3 technical-architecture/scripts/check_icon_sources.py --pin --stamp
 
       - name: Open or update the pull request
         if: steps.diff.outputs.changed == 'true' || steps.probe.outputs.stale == 'true'

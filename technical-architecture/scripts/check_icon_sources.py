@@ -78,6 +78,34 @@ def check_aws():
             "action": "pass the URL as $1 to fetch_icons.sh"}
 
 
+def pin_latest(results):
+    """Write a newly published pack's URL back into the fetch script.
+
+    Without this the staleness never clears. The workflow already fetches with the newer pack,
+    so if the icons it selects happen to be unchanged there is no diff, the pinned default still
+    says the old version, and every subsequent run reports stale and opens the same pull request
+    again. Pinning turns a standing condition into a one-off change that merging resolves.
+    """
+    pinned = []
+    for r in results:
+        if not (r.get("stale") and r.get("url")):
+            continue
+        if r["name"] == "Azure":
+            path, pat = MULTI, r"Azure_Public_Service_Icons_V\d+\.zip"
+            new_val = r["url"].rsplit("/", 1)[-1]
+        elif r["name"] == "AWS":
+            path, pat = HERE / "fetch_icons.sh", re.escape(r["current"])
+            new_val = r["url"]
+        else:
+            continue
+        text = path.read_text(encoding="utf-8")
+        updated, n = re.subn(pat, new_val, text)
+        if n:
+            path.write_text(updated, encoding="utf-8")
+            pinned.append("%s -> %s" % (r["name"], r["latest"]))
+    return pinned
+
+
 def stamp_reference():
     """Move the 'Checked <date>' line forward, so the reference cannot quietly go stale."""
     if not REFERENCE.exists():
@@ -93,6 +121,8 @@ def stamp_reference():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stamp", action="store_true", help="update the Checked date in the reference")
+    ap.add_argument("--pin", action="store_true",
+                    help="write a newly published pack's URL back into the fetch script")
     args = ap.parse_args()
 
     results = [check_azure(), check_aws()]
@@ -126,6 +156,9 @@ def main():
             # the report, for the PR body
             fh.write("report<<EOF_REPORT\n%s\nEOF_REPORT\n" % report)
 
+    if args.pin:
+        for line in pin_latest(results):
+            print("\npinned %s" % line)
     if args.stamp and stamp_reference():
         print("\nreference/icon-sources.md: Checked date moved forward")
     return 0
