@@ -53,6 +53,10 @@ def fetchable_names(script_dir):
     names, d = set(), pathlib.Path(script_dir)
     for script in sorted(d.glob("fetch_icons*.sh")):
         text = script.read_text(encoding="utf-8")
+        # Resolve simple VAR="..." assignments first, so `for pair in $AVATARS` expands. A list
+        # pulled out into a variable is the obvious tidy-up and it blinded this check once.
+        for var, val in re.findall(r'^(\w+)="([^"]*)"', text, re.M):
+            text = text.replace("$" + var, val).replace("${" + var + "}", val)
         # literal -o targets
         for m in re.finditer(r'-o\s+"?([A-Za-z0-9._/-]+\.(?:svg|png))"?', text):
             names.add(pathlib.Path(m.group(1)).name)

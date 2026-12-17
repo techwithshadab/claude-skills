@@ -49,11 +49,25 @@ def detile(path):
                 r, g, b, _ = px[x, y]
                 px[x, y] = (r, g, b, 0)
                 cleared += 1
-    if cleared > w * h * 0.95:
+    if cleared > w * h * 0.98:
         print("detile: %s is almost entirely background, left alone" % path)
         return
+
+    # Crop to the mark and re-pad square. An avatar is designed with its own padding, so a
+    # logo can occupy a sixth of the tile; dropped straight into a 44 px slot it renders tiny
+    # beside icons that fill theirs. Cropping to content makes the slot mean the same thing
+    # for every icon, which is the whole point of a fixed grid.
+    box = im.getbbox()
+    if box:
+        im = im.crop(box)
+        side = max(im.size)
+        pad = int(side * 0.06)                      # a little air, like the official packs have
+        canvas = Image.new("RGBA", (side + 2 * pad, side + 2 * pad), (0, 0, 0, 0))
+        canvas.paste(im, (pad + (side - im.width) // 2, pad + (side - im.height) // 2))
+        im = canvas
     im.save(path)
-    print("detile: %s background %s cleared (%d%% of pixels)" % (path, bg[:3], 100 * cleared // (w * h)))
+    print("detile: %s background %s cleared (%d%% of pixels), cropped to %dx%d"
+          % (path, bg[:3], 100 * cleared // (w * h), im.width, im.height))
 
 
 if __name__ == "__main__":

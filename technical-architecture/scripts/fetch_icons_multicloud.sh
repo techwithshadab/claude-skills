@@ -51,14 +51,25 @@ echo "owner avatars (no icon set published, and not on Simple Icons)"
 # same policy that removes every Microsoft mark. The owner's GitHub avatar is still the owner's
 # artwork, so it is the honest fallback — the same route dbt takes. Each arrives as a flat tile,
 # which detile.py keys out; a coloured box behind a mark breaks the figure's own rule.
-for pair in openai:openai salesforce:salesforce langfuse:langfuse run-llama:llamaindex \
-            pinecone-io:pinecone weaviate:weaviate chroma-core:chroma kubeflow:kubeflow \
-            dagster-io:dagster; do
+AVATARS="openai:openai salesforce:salesforce langfuse:langfuse run-llama:llamaindex \
+         pinecone-io:pinecone weaviate:weaviate chroma-core:chroma kubeflow:kubeflow \
+         dagster-io:dagster redpanda-data:redpanda coupa:coupa informatica:informatica \
+         kyriba:kyriba"
+# Deliberately absent: debezium. Its avatar has no flat background, so detile.py cannot key it
+# out and a coloured box behind a mark breaks the rule in SKILL.md. Draw Debezium as a labelled
+# node until it publishes something, rather than shipping a tile.
+for pair in $AVATARS; do
   o="${pair%%:*}"; n="${pair##*:}"
   curl -sfL -m 30 -L -o "$n.png" "https://github.com/$o.png?size=128" || echo "  MISSING $n"
 done
-python3 "$SCRIPTS/detile.py" openai.png salesforce.png langfuse.png llamaindex.png \
-        pinecone.png weaviate.png chroma.png kubeflow.png dagster.png || true
+for pair in $AVATARS; do set -- "$@" "${pair##*:}.png"; done
+python3 "$SCRIPTS/detile.py" "$@" || true
+
+echo "project logos published directly (vector, preferred over an avatar)"
+# Apache Iceberg is not on Simple Icons but publishes its own SVG, which beats the Apache
+# feather an org avatar would give. Always prefer the project's own artwork to its avatar.
+curl -sfL -m 30 -L -o iceberg.svg "https://iceberg.apache.org/assets/images/Iceberg-logo.svg" \
+  || echo "  MISSING iceberg"
 
 echo "google cloud service icons (official set, mirrored)"
 mkdir -p gcp

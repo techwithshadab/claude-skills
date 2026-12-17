@@ -83,10 +83,10 @@ first instinct is to search Simple Icons again.
 | **SonarQube** | `sonarqube` 404; Sonar renamed its products | `sonarqubeserver.svg` or `sonarqubecloud.svg`, both current on Simple Icons |
 | **dbt** | Not on Simple Icons (404) | `dbt.png`, owner avatar, de-tiled — scripted |
 | **LlamaIndex, Pinecone, Weaviate, Chroma, Langfuse, Kubeflow, Dagster** | Not on Simple Icons (404) | Owner avatars, de-tiled — all scripted |
-| **LangSmith** | Not on Simple Icons, no usable avatar | `langchain.svg`, with the product name in the label |
-| **Apache Iceberg** | Not on Simple Icons (404) | The storage icon of the figure's cloud provider, labelled "Iceberg on S3" or equivalent |
-| **Debezium, Redpanda** | Not on Simple Icons (404) | A labelled node with the provider-neutral resource icon |
-| **Coupa, Informatica, Kyriba and most enterprise SaaS** | No published icon set, not on Simple Icons | A labelled node with the provider-neutral resource icon; never an invented glyph |
+| **Apache Iceberg** | Not on Simple Icons, but **publishes its own SVG** | `iceberg.svg` from `iceberg.apache.org` — scripted. Prefer a project's own artwork to its org avatar, which for an Apache project is the feather, not the product |
+| **Redpanda, Coupa, Informatica, Kyriba** | Not on Simple Icons | Owner avatars, de-tiled and cropped — all scripted |
+| **Debezium** | Not on Simple Icons; avatar has no flat background | **Deliberately not shipped.** `detile.py` cannot key a gradient out, and a coloured box behind a mark breaks the rule. Draw it as a labelled node |
+| **LangSmith** | Not on Simple Icons; the org avatar is LangChain's, not LangSmith's | `langchain.svg`, with the product name in the label |
 | **Any Microsoft mark** | Simple Icons carries none, on trademark grounds | An Azure service icon from `azure/` |
 
 Simple Icons removes a mark when the owner asks, so a slug that worked last year can 404 today
@@ -96,6 +96,15 @@ the owner's own artwork, so it satisfies the rule in `SKILL.md`. Avatars arrive 
 tile; `scripts/detile.py` keys the background out, because a coloured box behind a mark breaks
 the figure's own rule and doing it by hand is a step that survives exactly one refresh. It keys
 on the majority corner colour and refuses rather than damages an avatar with no flat background.
+
+It then **crops to the mark and re-pads square**, which matters more than it sounds. An avatar is
+designed with its own generous padding — Kyriba's logo is six per cent of its tile — so dropped
+straight into a 44 px slot it renders a third the size of the icons beside it. Cropping makes the
+slot mean the same thing for every icon, which is the entire point of a fixed grid.
+
+Order of preference when a vendor is not on Simple Icons: the project's **own published artwork**
+first (Apache Iceberg ships an SVG; an org avatar would have given the Apache feather), then the
+**owner's avatar**, then a labelled node with a neutral resource icon. Never an invented glyph.
 
 The `-light` suffix on a few root marks (`opentelemetry-light.svg`, `python-light.svg`,
 `modelcontextprotocol-light.svg`) is a second copy recoloured to `#F1F4F5`, the dark template's
