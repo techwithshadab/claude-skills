@@ -9,13 +9,12 @@
     {
       "name": "techwithshadab-skills",
       "source": "./",
-      "description": "Shadab Hussain's Claude Code skills: TDD, code review, bug diagnosis, domain modelling, grilling, architecture figures, and the Northwind AI Engineering course's session-check, cost-check and trace-replay.",
+      "description": "Shadab Hussain's Claude Code skills: architecture figures, code review, bug diagnosis, codebase design, and the Northwind AI Engineering course's session-check, cost-check and trace-replay.",
       "category": "engineering",
       "keywords": [
         "engineering",
         "skills",
-        "tdd",
-        "code-review",
+            "code-review",
         "agents",
         "architecture",
         "course"
