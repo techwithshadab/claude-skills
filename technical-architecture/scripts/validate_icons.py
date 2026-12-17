@@ -20,7 +20,9 @@ def check(path, ground):
     if len(data) < MIN_BYTES:
         return "only %d bytes" % len(data)
     if path.suffix.lower() == ".png":
-        return None if data.startswith(PNG_MAGIC) else "not a PNG (saved an error page?)"
+        if not data.startswith(PNG_MAGIC):
+            return "not a PNG (saved an error page?)"
+        return _tiled(path)
     if path.suffix.lower() != ".svg":
         return None
     head = data[:400].lstrip().lower()
@@ -42,6 +44,30 @@ def check(path, ground):
     return None
 
 
+
+
+def _tiled(path):
+    """Catch an owner avatar that still has its square background.
+
+    This is the failure that slipped through: a tiled avatar is a perfectly valid PNG, so every
+    structural check passed while detile.py was silently skipped on a runner with no Pillow. A
+    coloured box behind a mark breaks the figure's rule, so the absence of a tool is not a reason
+    to ship one. Judged on the four corners: all opaque and the same colour means a tile.
+    """
+    try:
+        from PIL import Image
+    except ImportError:
+        return None                      # cannot judge; the workflow installs Pillow so it can
+    try:
+        im = Image.open(path).convert("RGBA")
+    except Exception as e:
+        return "unreadable PNG (%s)" % e
+    w, h = im.size
+    c = [im.getpixel(p) for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3))]
+    if all(p[3] > 250 for p in c) and all(
+            all(abs(x - y) <= 24 for x, y in zip(c[0][:3], p[:3])) for p in c[1:]):
+        return "opaque %s tile behind the mark; detile.py did not run" % (c[0][:3],)
+    return None
 
 def fetchable_names(script_dir):
     """Every filename the fetch scripts can produce.

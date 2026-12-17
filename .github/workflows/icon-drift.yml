@@ -28,6 +28,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install Pillow
+        # detile.py needs it to key the background out of an owner avatar, and the
+        # runner image does not carry it. Without this the avatars ship as coloured
+        # tiles and every other check still passes, which is how it got through once.
+        run: python3 -m pip install --quiet --disable-pip-version-check Pillow
+
       - name: Probe the version-pinned packs
         id: probe
         run: python3 technical-architecture/scripts/check_icon_sources.py
@@ -104,11 +110,24 @@ jobs:
           $REPORT"
           git push -q --force-with-lease origin "$BRANCH"
           if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
-            echo "Updated the open pull request."
-          else
-            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" \
+            echo "Updated the open pull request." >> "$GITHUB_STEP_SUMMARY"
+          elif gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" \
               --title "Icon drift: upstream artwork has changed" \
               --body "$(printf '%s\n\n%s\n' \
                 "The daily icon-drift run found a change. Nothing is merged automatically." \
-                "$REPORT")"
+                "$REPORT")"; then
+            echo "Opened a pull request." >> "$GITHUB_STEP_SUMMARY"
+          else
+            # Repositories disable "Allow GitHub Actions to create and approve pull requests"
+            # by default. The branch is pushed either way, so say where it is rather than fail:
+            # the work is done and a red run would train everyone to ignore this.
+            {
+              echo "### Branch pushed, pull request not opened"
+              echo
+              echo "Actions is not permitted to open pull requests in this repository."
+              echo "Enable it under Settings -> Actions -> General -> Workflow permissions,"
+              echo "or open it by hand:"
+              echo
+              echo "<${{ github.event.repository.html_url }}/compare/${{ github.event.repository.default_branch }}...$BRANCH?expand=1>"
+            } >> "$GITHUB_STEP_SUMMARY"
           fi

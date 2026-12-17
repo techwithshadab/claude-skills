@@ -16,8 +16,11 @@ import sys
 try:
     from PIL import Image
 except ImportError:
-    print("detile: Pillow not installed, leaving avatars tiled")
-    sys.exit(0)
+    # Exit non-zero. Exiting 0 here is what let a runner without Pillow commit tiled avatars
+    # while every check reported success: a missing tool must look like a failure, not a no-op.
+    print("detile: Pillow is not installed, so avatars keep their background tile.\n"
+          "        Install it (pip install Pillow) or do not ship the avatars.", file=sys.stderr)
+    sys.exit(2)
 
 TOLERANCE = 24          # how far a corner may drift and still count as the same colour
 EDGE = 2                # how far in from the corner to sample, dodging antialiasing
