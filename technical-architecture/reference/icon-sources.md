@@ -59,7 +59,7 @@ and the figure quietly uses icons from a set the vendor has moved on from.
 
 **Azure is pinned to a version in the URL** that `fetch_icons_multicloud.sh` takes as `$1`. It was
 on V19 for five releases before anyone noticed; V24 (714 icons, up from 667) was current when last
-checked on **15 September 2026**. Microsoft ships a new pack every few months and leaves the old
+checked on **17 December 2026**. Microsoft ships a new pack every few months and leaves the old
 links live, so probe `V25`, `V26` and so on, and pass the newest. Update the date on this line when
 you do.
 
