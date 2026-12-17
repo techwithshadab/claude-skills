@@ -18,12 +18,12 @@
     "course"
   ],
   "skills": [
-    "./tdd",
+    "./tws-tdd",
     "./code-review",
     "./diagnosing-bugs",
-    "./domain-modeling",
+    "./tws-domain-modeling",
     "./codebase-design",
-    "./grilling",
+    "./tws-grilling",
     "./session-check",
     "./cost-check",
     "./trace-replay",
